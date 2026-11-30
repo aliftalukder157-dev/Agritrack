@@ -1,0 +1,229 @@
+#!/bin/bash
+
+touch crops.txt
+
+while true
+do
+
+echo ""
+echo "===== SMART CROP MONITORING SYSTEM ====="
+echo "1. Add Crop Data"
+echo "2. View Crop Data"
+echo "3. Analyze Crop Health"
+echo "4. Exit"
+echo "========================================"
+
+read -p "Enter Choice: " choice
+
+case $choice in
+
+1)
+
+read -p "Enter Crop Name: " crop
+
+if [ -z "$crop" ]
+then
+    echo "Error: Crop Name Cannot Be Empty"
+    continue
+fi
+
+read -p "Enter Water Level: " water
+
+if ! [[ "$water" =~ ^[0-9]+$ ]]
+then
+    echo "Error: Water Level Must Be Numeric"
+    continue
+fi
+
+read -p "Fertilizer Applied (Yes/No): " fertilizer
+
+if [ "$fertilizer" != "Yes" ] && [ "$fertilizer" != "No" ]
+then
+    echo "Error: Enter Yes or No"
+    continue
+fi
+
+read -p "Disease Present (Yes/No): " disease
+
+if [ "$disease" != "Yes" ] && [ "$disease" != "No" ]
+then
+    echo "Error: Enter Yes or No"
+    continue
+fi
+
+read -p "Growth Stage: " stage
+
+if [ -z "$stage" ]
+then
+    echo "Error: Growth Stage Cannot Be Empty"
+    continue
+fi
+
+read -p "Enter Temperature: " temp
+
+if ! [[ "$temp" =~ ^[0-9]+$ ]]
+then
+    echo "Error: Temperature Must Be Numeric"
+    continue
+fi
+
+read -p "Crop Rotation Followed (Yes/No): " rotation
+
+if [ "$rotation" != "Yes" ] && [ "$rotation" != "No" ]
+then
+    echo "Error: Enter Yes or No"
+    continue
+fi
+
+echo "$crop|$water|$fertilizer|$disease|$stage|$temp|$rotation" > crops.txt
+
+echo "Crop Data Saved Successfully"
+
+;;
+
+2)
+
+echo ""
+echo "Stored Crop Data:"
+cat crops.txt
+
+echo ""
+echo "Files in Current Directory:"
+ls
+
+;;
+
+3)
+
+
+if [ ! -s crops.txt ]
+then
+    echo "No Crop Data Found"
+    continue
+fi
+
+IFS="|" read crop water fertilizer disease stage temp rotation < crops.txt
+
+scores=()
+
+echo ""
+echo "========== CROP ANALYSIS =========="
+
+# Irrigation
+
+if [ $water -lt 30 ]
+then
+    echo "Irrigation: Irrigation Required"
+    scores+=(0)
+else
+    echo "Irrigation: Water Level Good"
+    scores+=(1)
+fi
+
+# Fertilizer
+
+if [ "$fertilizer" = "Yes" ]
+then
+    echo "Fertilizer: Applied"
+    scores+=(1)
+else
+    echo "Fertilizer: Apply Fertilizer"
+    scores+=(0)
+fi
+
+# Disease
+
+if [ "$disease" = "No" ]
+then
+    echo "Disease: Healthy Crop"
+    scores+=(1)
+else
+    echo "Disease: Disease Treatment Needed"
+    scores+=(0)
+fi
+
+# Growth Stage
+
+if [ "$stage" = "Seedling" ]
+then
+    echo "Growth Stage: Ensure Regular Watering"
+    scores+=(1)
+
+elif [ "$stage" = "Vegetative" ]
+then
+    echo "Growth Stage: Monitor Nutrient Growth"
+    scores+=(1)
+
+elif [ "$stage" = "Flowering" ]
+then
+    echo "Growth Stage: Increase Crop Protection"
+    scores+=(1)
+
+elif [ "$stage" = "Harvest" ]
+then
+    echo "Growth Stage: Ready for Harvest"
+    scores+=(1)
+
+else
+    echo "Growth Stage: Invalid Stage"
+    scores+=(0)
+fi
+
+# Temperature
+
+if [ $temp -ge 20 ] && [ $temp -le 35 ]
+then
+    echo "Temperature: Suitable"
+    scores+=(1)
+else
+    echo "Temperature: Heat Stress Warning"
+    scores+=(0)
+fi
+
+# Rotation
+
+if [ "$rotation" = "Yes" ]
+then
+    echo "Crop Rotation: Followed"
+    scores+=(1)
+else
+    echo "Crop Rotation: Rotation Recommended"
+    scores+=(0)
+fi
+
+
+healthScore=0
+
+for score in "${scores[@]}"
+do
+    healthScore=$((healthScore + score))
+done
+
+echo ""
+echo "Health Score = $healthScore / 6"
+
+echo "==================================="
+
+;;
+
+4)
+
+cp crops.txt crops_backup.txt
+
+echo "Backup Created"
+
+echo "Program Closed"
+
+exit
+
+;;
+
+*)
+
+echo "Invalid Choice"
+
+;;
+
+esac
+
+done
